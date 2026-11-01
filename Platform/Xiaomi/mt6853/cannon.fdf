@@ -110,6 +110,17 @@ READ_LOCK_STATUS   = TRUE
   INF MdeModulePkg/Universal/DisplayEngineDxe/DisplayEngineDxe.inf
   INF MdeModulePkg/Universal/SetupBrowserDxe/SetupBrowserDxe.inf
   INF MdeModulePkg/Universal/DriverHealthManagerDxe/DriverHealthManagerDxe.inf
+  #
+  # Timer test: paints the panel through the raw framebuffer and halts the
+  # boot before BDS, so the result stays on screen. Enabled from
+  # configs/devices/cannon.conf (TIMER_TEST=1).
+  #
+!ifdef ENABLE_TIMER_TEST
+!if $(ENABLE_TIMER_TEST) == 1
+  INF MT6853Pkg/Drivers/CannonTimerTestDxe/CannonTimerTestDxe.inf
+!endif
+!endif
+
   INF MdeModulePkg/Universal/BdsDxe/BdsDxe.inf
   INF MdeModulePkg/Application/UiApp/UiApp.inf
 

@@ -57,3 +57,8 @@
   # Keep DEBUG output readable on-panel: ERROR|WARN|LOAD, no INFO flood.
   gEfiMdePkgTokenSpaceGuid.PcdDebugPrintErrorLevel|0x80000006
   gEfiMdePkgTokenSpaceGuid.PcdPlatformBootTimeOut|3
+
+[Components.common]
+  # Timer verification driver. It is only placed into the FV when
+  # ENABLE_TIMER_TEST=1 is passed by build.sh (TIMER_TEST in cannon.conf).
+  MT6853Pkg/Drivers/CannonTimerTestDxe/CannonTimerTestDxe.inf

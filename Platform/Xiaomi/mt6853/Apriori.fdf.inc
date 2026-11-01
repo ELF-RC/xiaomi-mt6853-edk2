@@ -60,6 +60,12 @@ APRIORI DXE {
   INF MediaTekPkg/Drivers/GenericKeypadDeviceDxe/GenericKeypadDeviceDxe.inf
   INF MediaTekPkg/Drivers/KeypadDxe/KeypadDxe.inf
 
+!ifdef ENABLE_TIMER_TEST
+!if $(ENABLE_TIMER_TEST) == 1
+  INF MT6853Pkg/Drivers/CannonTimerTestDxe/CannonTimerTestDxe.inf
+!endif
+!endif
+
   INF MdeModulePkg/Universal/BdsDxe/BdsDxe.inf
 
   INF MdeModulePkg/Universal/WatchdogTimerDxe/WatchdogTimer.inf

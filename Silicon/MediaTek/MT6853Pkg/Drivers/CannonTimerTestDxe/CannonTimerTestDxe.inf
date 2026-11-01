@@ -1,0 +1,38 @@
+## @file
+#  Timer test driver for cannon. Draws raw framebuffer output and halts the
+#  boot so the result stays on the panel.
+#
+#  SPDX-License-Identifier: BSD-2-Clause-Patent
+##
+
+[Defines]
+  INF_VERSION                    = 0x00010005
+  BASE_NAME                      = CannonTimerTestDxe
+  FILE_GUID                      = 6C2A7B31-4E9D-4C1A-9F3B-2D5E8A7C1B42
+  MODULE_TYPE                    = DXE_DRIVER
+  VERSION_STRING                 = 1.0
+  ENTRY_POINT                    = CannonTimerTestEntry
+
+[Sources]
+  CannonTimerTestDxe.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  MediaTekPkg/MediaTekPkg.dec
+
+[LibraryClasses]
+  UefiDriverEntryPoint
+  UefiBootServicesTableLib
+  BaseLib
+  PcdLib
+  PrintLib
+  DebugLib
+
+[Pcd]
+  gMediaTekTokenSpaceGuid.PcdMipiFrameBufferAddress
+  gMediaTekTokenSpaceGuid.PcdMipiFrameBufferWidth
+  gMediaTekTokenSpaceGuid.PcdMipiFrameBufferHeight
+  gMediaTekTokenSpaceGuid.PcdMipiFrameBufferPixelBpp
+
+[Depex]
+  gEfiTimerArchProtocolGuid
