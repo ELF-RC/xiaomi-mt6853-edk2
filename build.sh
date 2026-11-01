@@ -136,7 +136,7 @@ function _build(){
 	esac
 
 	echo "Building BootShim"
-	pushd "${ROOTDIR}/tools/BootShim"
+	pushd "${BOOTSHIM_DIR}"
 	rm -f BootShim.bin BootShim.elf BootShim.Dualboot.bin BootShim.Dualboot.elf
 	make UEFI_BASE=${FD_BASE} UEFI_SIZE=${FD_SIZE}
 	popd
@@ -157,6 +157,7 @@ function _build(){
 		-D NO_EXCEPTION_DISPLAY="${NO_EXCEPTION_DISPLAY}" \
 		-D FD_BASE="${FD_BASE}" -D FD_SIZE="${FD_SIZE}" \
 		-D ENABLE_LINUX_UTILS="${ENABLE_LINUX_UTILS}" \
+		-D ENABLE_TIMER_TEST="${TIMER_TEST:-0}" \
 		||return "$?"
 	_call_hook platform_build_kernel||return "$?"
 	_call_hook platform_build_bootimg||return "$?"
@@ -183,6 +184,8 @@ function _distclean(){ if [ -d .git ];then git clean -xdf;else _clean;fi; }
 
 OUTDIR="${PWD}"
 ROOTDIR="$(realpath "$(dirname "$0")")"
+# Platform hooks may point this at their own BootShim (e.g. MediaTek).
+BOOTSHIM_DIR="${ROOTDIR}/tools/BootShim"
 cd "${ROOTDIR}"||exit 1
 typeset -l DEVICE
 typeset -u MODE
