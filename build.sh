@@ -44,10 +44,30 @@ function _load_platform_hooks(){
 	fi
 }
 
+# The edk2 submodule is pinned to an upstream commit, so platform fixes that
+# have to touch edk2 itself live in patches/edk2 and are applied here. The
+# reverse --check makes this idempotent across rebuilds.
+function _apply_edk2_patches(){
+	local PATCH_DIR="${ROOTDIR}/patches/edk2"
+	local PATCH
+	[ -d "${PATCH_DIR}" ]||return 0
+	for PATCH in "${PATCH_DIR}"/*.patch
+	do
+		[ -f "${PATCH}" ]||continue
+		if git -C "${_EDK2}" apply --reverse --check "${PATCH}" >/dev/null 2>&1
+		then continue
+		fi
+		echo "Applying $(basename "${PATCH}")"
+		git -C "${_EDK2}" apply "${PATCH}"||return "$?"
+	done
+	return 0
+}
+
 function _build(){
 	local DEVICE="${1}"
 	shift
 	source "${_EDK2}/edksetup.sh"
+	_apply_edk2_patches||return "$?"
 	[ -d "${WORKSPACE}" ]||mkdir "${WORKSPACE}"
 	set -x
 	make -C "${_EDK2}/BaseTools"||exit "$?"
@@ -289,7 +309,7 @@ echo "EDK2_PLATFORMS Path: ${_EDK2_PLATFORMS}"
 export CROSS_COMPILE="${CROSS_COMPILE:-aarch64-linux-gnu-}"
 export GCC5_AARCH64_PREFIX="${CROSS_COMPILE}"
 export CLANG38_AARCH64_PREFIX="${CROSS_COMPILE}"
-export PACKAGES_PATH="$_EDK2:$_EDK2_PLATFORMS:$_SIMPLE_INIT:$PWD:$PWD/GPLDrivers"
+export PACKAGES_PATH="$_EDK2:$_EDK2_PLATFORMS:$_SIMPLE_INIT:$PWD:$PWD/GPLDrivers:$PWD/Silicon/MediaTek"
 export WORKSPACE="${OUTDIR}/workspace"
 GITCOMMIT="$(git describe --tags --always)"||GITCOMMIT="unknown"
 export GITCOMMIT

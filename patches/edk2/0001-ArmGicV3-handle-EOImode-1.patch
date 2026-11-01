@@ -1,0 +1,32 @@
+diff --git a/ArmPkg/Drivers/ArmGic/GicV3/AArch64/ArmGicV3.S b/ArmPkg/Drivers/ArmGic/GicV3/AArch64/ArmGicV3.S
+index 20f83aa85f..dc3ad6ddaa 100644
+--- a/ArmPkg/Drivers/ArmGic/GicV3/AArch64/ArmGicV3.S
++++ b/ArmPkg/Drivers/ArmGic/GicV3/AArch64/ArmGicV3.S
+@@ -21,6 +21,8 @@
+ #define ICC_IGRPEN1_EL1         S3_0_C12_C12_7
+ #define ICC_EOIR1_EL1           S3_0_C12_C12_1
+ #define ICC_IAR1_EL1            S3_0_C12_C12_0
++#define ICC_DIR_EL1             S3_0_C12_C11_1
++#define ICC_CTLR_EL1            S3_0_C12_C12_4
+ #define ICC_PMR_EL1             S3_0_C4_C6_0
+ #define ICC_BPR1_EL1            S3_0_C12_C12_3
+ 
+@@ -78,8 +80,17 @@ ASM_FUNC(ArmGicV3DisableInterruptInterface)
+ //  IN UINTN          InterruptId
+ //  );
+ ASM_FUNC(ArmGicV3EndOfInterrupt)
++        //  With EOImode=0 a single write to ICC_EOIR1_EL1 both drops the
++        //  running priority and deactivates the interrupt, which is what the
++        //  upstream implementation assumed. When the GIC reports EOImode=1
++        //  (ICC_CTLR_EL1 bit1) the EOIR1 write only drops the priority, so
++        //  the interrupt stays Active forever and can never be delivered again.
++        //  Deactivate it explicitly through ICC_DIR_EL1 in that case.
++        mrs     x1, ICC_CTLR_EL1
+         msr     ICC_EOIR1_EL1, x0
+-        ret
++        tbz     w1, #1, 1f
++        msr     ICC_DIR_EL1, x0
++1:      ret
+ 
+ //UINTN
+ //ArmGicV3AcknowledgeInterrupt (

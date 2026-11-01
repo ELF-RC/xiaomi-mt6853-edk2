@@ -1,0 +1,14 @@
+[Defines]
+  INF_VERSION                    = 1.25
+  BASE_NAME                      = PmicWrapperImplLib
+  FILE_GUID                      = c4d5e6f7-a8b9-4c0d-1e2f-3a4b5c6d7e8f
+  MODULE_TYPE                    = SEC
+  VERSION_STRING                 = 1.0
+  LIBRARY_CLASS                  = PmicWrapperImplLib
+
+[Sources.common]
+  PmicWrapperImplLib.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  MediaTekPkg/MediaTekPkg.dec
