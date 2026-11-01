@@ -27,6 +27,7 @@
 [Sources]
   PlatformBm.c
   PlatformBm.h
+  CannonKeyInput.c
 
 [Packages]
   EmbeddedPkg/EmbeddedPkg.dec
@@ -44,6 +45,7 @@
   DevicePathLib
   DxeServicesLib
   HobLib
+  IoLib
   MemoryAllocationLib
   PcdLib
   PrintLib
@@ -75,10 +77,15 @@
   gEfiFileSystemInfoGuid
   gEfiFileSystemVolumeLabelInfoIdGuid
   gEfiEndOfDxeEventGroupGuid
+  gEfiConsoleInDeviceGuid
   gEfiTtyTermGuid
   gUefiShellFileGuid
 
 [Protocols]
+  gMediaTekKeypadDeviceProtocolGuid
+  gMediaTekPmicWrapperProtocolGuid
+  gEfiSimpleTextInProtocolGuid
+  gEfiSimpleTextInputExProtocolGuid
   gEdkiiNonDiscoverableDeviceProtocolGuid
   gEfiDevicePathProtocolGuid
   gEfiGraphicsOutputProtocolGuid

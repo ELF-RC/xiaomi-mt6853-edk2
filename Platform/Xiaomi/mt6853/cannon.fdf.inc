@@ -13,10 +13,8 @@
   INF MediaTekPkg/Drivers/PmicWrapperDxe/PmicWrapperDxe.inf
   INF MediaTekPkg/Drivers/MT6358PmicDxe/MT6358PmicDxe.inf
 
-  # GPIO + keypad (ConIn from the hardware keys)
+  # GPIO (the keypad is handled by the standalone CannonKeyInput)
   INF MediaTekPkg/Drivers/MtkGpioDxe/MtkGpioDxe.inf
-  INF MediaTekPkg/Drivers/KeypadDxe/KeypadDxe.inf
-  INF MediaTekPkg/Drivers/GenericKeypadDeviceDxe/GenericKeypadDeviceDxe.inf
 
   # Watchdogs
   INF MdeModulePkg/Universal/WatchdogTimerDxe/WatchdogTimer.inf

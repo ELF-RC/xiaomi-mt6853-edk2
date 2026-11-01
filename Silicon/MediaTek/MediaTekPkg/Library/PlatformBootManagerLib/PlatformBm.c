@@ -29,6 +29,7 @@
 #include <Protocol/PciIo.h>
 #include <Protocol/PciRootBridgeIo.h>
 #include <Protocol/PlatformBootManager.h>
+#include <Protocol/KeypadDevice.h>
 
 #include "PlatformBm.h"
 
@@ -463,6 +464,8 @@ VOID PlatformRegisterOptionsAndKeys(VOID)
 **/
 VOID EFIAPI PlatformBootManagerBeforeConsole(VOID)
 {
+  EFI_STATUS Status;
+
   //
   // Signal EndOfDxe PI Event
   //
@@ -499,22 +502,6 @@ VOID EFIAPI PlatformBootManagerBeforeConsole(VOID)
   EfiBootManagerUpdateConsoleVariable(
       ConIn, (EFI_DEVICE_PATH_PROTOCOL *)&mUsbKeyboard, NULL);
 
-  EFI_HANDLE *              handles;
-  UINTN                     NoHandles;
-  EFI_DEVICE_PATH_PROTOCOL *devicehandle;
-  /*CHAR16 *devicepathtxt;*/
-  // EfiBootManagerUpdateConsoleVariable(ConIn,
-  //  (EFI_DEVICE_PATH_PROTOCOL*)&gQcomKeypadDeviceGuid, NULL);
-  gBS->LocateHandleBuffer(
-      ByProtocol, &gEfiSimpleTextInputExProtocolGuid, NULL, &NoHandles,
-      &handles);
-  devicehandle = DevicePathFromHandle(handles[1]);
-  EfiBootManagerUpdateConsoleVariable(
-      ConIn, devicehandle, NULL); /*
-            devicepathtxt = ConvertDevicePathToText(devicehandle,TRUE,TRUE);
-            DEBUG((DEBUG_ERROR,"There are %s handles\n",devicepathtxt));
-            ASSERT(0);*/
-
   //
   // Add the hardcoded serial console device path to ConIn, ConOut, ErrOut.
   //
@@ -532,6 +519,16 @@ VOID EFIAPI PlatformBootManagerBeforeConsole(VOID)
   // Register platform-specific boot options and keyboard shortcuts.
   //
   PlatformRegisterOptionsAndKeys();
+
+  //
+  // Install the standalone key input before EfiBootManagerStartHotkeyService()
+  // runs, so the hotkey service picks up our SimpleTextInputEx instance.
+  //
+  {
+    extern VOID CannonKeyInputInit (VOID);
+
+    CannonKeyInputInit ();
+  }
 }
 
 STATIC
@@ -636,6 +633,16 @@ VOID EFIAPI PlatformBootManagerAfterConsole(VOID)
   // Connect the rest of the devices.
   //
   EfiBootManagerConnectAll();
+
+  //
+  // Re-assert our key input in case the console connect pass replaced the
+  // system ConIn instance with ConSplitter's.
+  //
+  {
+    extern VOID CannonKeyInputEnsureConIn (VOID);
+
+    CannonKeyInputEnsureConIn ();
+  }
 
   //
   // On ARM, there is currently no reason to use the phased capsule

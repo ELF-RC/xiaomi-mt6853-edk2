@@ -43,11 +43,11 @@ APRIORI DXE {
   INF MediaTekPkg/Drivers/RamDiskDxe/RamDiskDxe.inf
 
   #
-  # Console stack + keypad: ALL must be dispatched and connected BEFORE
+  # Console stack: ALL must be dispatched and connected BEFORE
   # BdsDxe. The BDS flow is:
-  #   1. PlatformBootManagerBeforeConsole()  -- we ConnectController(keypad)
+  #   1. PlatformBootManagerBeforeConsole()
   #   2. EfiBootManagerStartHotkeyService()  -- registers key notifies on
-  #      ConSplitter, which must already have KeypadDxe as a child
+  #      ConSplitter, which must already be up
   #   3. EfiBootManagerConnectAllDefaultConsoles()
   #   4. PlatformBootManagerAfterConsole()
   #   5. BdsWait()  -- waits for HotkeyTriggered event
@@ -57,8 +57,6 @@ APRIORI DXE {
   INF MdeModulePkg/Universal/Console/ConSplitterDxe/ConSplitterDxe.inf
   INF MdeModulePkg/Universal/Console/GraphicsConsoleDxe/GraphicsConsoleDxe.inf
 
-  INF MediaTekPkg/Drivers/GenericKeypadDeviceDxe/GenericKeypadDeviceDxe.inf
-  INF MediaTekPkg/Drivers/KeypadDxe/KeypadDxe.inf
 
 !ifdef ENABLE_TIMER_TEST
 !if $(ENABLE_TIMER_TEST) == 1
