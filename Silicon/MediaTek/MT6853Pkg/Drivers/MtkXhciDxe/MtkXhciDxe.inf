@@ -1,0 +1,34 @@
+## @file
+#  MediaTek MT6853 xHCI host controller support.
+#
+#  Registers the platform xHCI MMIO block as a non-discoverable PCI device so
+#  that MdeModulePkg/Bus/Pci/XhciDxe can drive it.
+#
+#  SPDX-License-Identifier: BSD-2-Clause-Patent
+##
+
+[Defines]
+  INF_VERSION                    = 0x0001001A
+  BASE_NAME                      = MtkXhciDxe
+  FILE_GUID                      = f97f9406-e22d-4214-8841-d561411efdf2
+  MODULE_TYPE                    = DXE_DRIVER
+  VERSION_STRING                 = 1.0
+  ENTRY_POINT                    = MtkXhciDxeEntryPoint
+
+[Sources]
+  MtkXhciDxe.c
+
+[Packages]
+  MdeModulePkg/MdeModulePkg.dec
+  MdePkg/MdePkg.dec
+
+[LibraryClasses]
+  BaseLib
+  DebugLib
+  IoLib
+  NonDiscoverableDeviceRegistrationLib
+  UefiBootServicesTableLib
+  UefiDriverEntryPoint
+
+[Depex]
+  TRUE

@@ -66,6 +66,11 @@
   # ACPI tables (FADT/MADT/GTDT/DSDT/DBG2/SPCR/PPTT), packed by the
   # ACPITABLE FDF rule.
   MT6853Pkg/AcpiTables/AcpiTables.inf
+  # USB host: platform xHCI -> non-discoverable PciIo -> stock XhciDxe.
+  MT6853Pkg/Drivers/MtkXhciDxe/MtkXhciDxe.inf
+  MdeModulePkg/Bus/Pci/NonDiscoverablePciDeviceDxe/NonDiscoverablePciDeviceDxe.inf
+  MdeModulePkg/Bus/Pci/XhciDxe/XhciDxe.inf
+
   MediaTekPkg/Drivers/MtkGpioDxe/MtkGpioDxe.inf
   # MT6359P: same DEB bit layout as MT6358, but TOPSTATUS lives at 0x2a
   # (kernel: mt-plat/mt6853/include/mach/upmu_hw.h, MT6359_TOPSTATUS).
