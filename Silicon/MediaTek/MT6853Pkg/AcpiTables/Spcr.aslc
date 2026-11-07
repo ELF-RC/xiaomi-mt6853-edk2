@@ -1,0 +1,44 @@
+/** @file
+  Serial Port Console Redirection Table (SPCR) for MediaTek MT6853.
+
+  Describes AP UART0 (0x11002000, GIC SPI 109).  The firmware itself uses the
+  framebuffer console, but the table lets an OS or boot loader bring up a
+  serial console while the UART is still configured by the boot chain.
+
+  SPDX-License-Identifier: BSD-2-Clause-Patent
+**/
+
+#include <IndustryStandard/Acpi60.h>
+#include <IndustryStandard/SerialPortConsoleRedirectionTable.h>
+#include <Library/AcpiLib.h>
+#include "AcpiTables.h"
+
+STATIC EFI_ACPI_SERIAL_PORT_CONSOLE_REDIRECTION_TABLE Spcr = {
+  .Header = MTK_ACPI_HEADER (
+              EFI_ACPI_6_0_SERIAL_PORT_CONSOLE_REDIRECTION_TABLE_SIGNATURE,
+              EFI_ACPI_SERIAL_PORT_CONSOLE_REDIRECTION_TABLE,
+              EFI_ACPI_SERIAL_PORT_CONSOLE_REDIRECTION_TABLE_REVISION
+              ),
+  .InterfaceType              = EFI_ACPI_SERIAL_PORT_CONSOLE_REDIRECTION_TABLE_INTERFACE_TYPE_16550,
+  .Reserved1                  = { 0, 0, 0 },
+  .BaseAddress                = ARM_GAS32 (MTK_UART0_BASE),
+  .InterruptType              = EFI_ACPI_SERIAL_PORT_CONSOLE_REDIRECTION_TABLE_INTERRUPT_TYPE_GIC,
+  .Irq                        = 0,   // Not used for GIC interrupts
+  .GlobalSystemInterrupt      = MTK_UART0_GSIV,
+  .BaudRate                   = EFI_ACPI_SERIAL_PORT_CONSOLE_REDIRECTION_TABLE_BAUD_RATE_115200,
+  .Parity                     = EFI_ACPI_SERIAL_PORT_CONSOLE_REDIRECTION_TABLE_PARITY_NO_PARITY,
+  .StopBits                   = EFI_ACPI_SERIAL_PORT_CONSOLE_REDIRECTION_TABLE_STOP_BITS_1,
+  .FlowControl                = 0,
+  .TerminalType               = EFI_ACPI_SERIAL_PORT_CONSOLE_REDIRECTION_TABLE_TERMINAL_TYPE_ANSI,
+  .Reserved2                  = 0,
+  .PciDeviceId                = 0xFFFF,
+  .PciVendorId                = 0xFFFF,
+  .PciBusNumber               = 0,
+  .PciDeviceNumber            = 0,
+  .PciFunctionNumber          = 0,
+  .PciFlags                   = 0,
+  .PciSegment                 = 0,
+  .Reserved3                  = 0
+};
+
+VOID* CONST ReferenceAcpiTable = &Spcr;

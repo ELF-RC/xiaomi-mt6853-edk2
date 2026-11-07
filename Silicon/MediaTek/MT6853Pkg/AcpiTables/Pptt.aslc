@@ -1,0 +1,107 @@
+/** @file
+  Processor Properties Topology Table (PPTT) for MediaTek MT6853.
+
+  Mirrors the MADT processor UIDs and describes the two clusters:
+
+    package
+      +- cluster 0 (6x Cortex-A55, UID 0..5)
+      +- cluster 1 (2x Cortex-A76, UID 6..7)
+
+  SPDX-License-Identifier: BSD-2-Clause-Patent
+**/
+
+#include <IndustryStandard/Acpi64.h>
+#include "AcpiTables.h"
+
+//
+// PPTT revision 1 is the ACPI 6.2 baseline table, understood by every OS that
+// implements PPTT.  The processor hierarchy node layout did not change later.
+//
+#define MTK_PPTT_REVISION  1
+
+#pragma pack (1)
+
+typedef struct {
+  EFI_ACPI_6_4_PROCESSOR_PROPERTIES_TOPOLOGY_TABLE_HEADER  Header;
+  EFI_ACPI_6_4_PPTT_STRUCTURE_PROCESSOR                     Package;
+  EFI_ACPI_6_4_PPTT_STRUCTURE_PROCESSOR                     Cluster[2];
+  EFI_ACPI_6_4_PPTT_STRUCTURE_PROCESSOR                     Cpu[8];
+} MTK_PPTT_TABLE;
+
+#pragma pack ()
+
+#define MTK_PPTT_PROCESSOR_FLAGS(IdValid, Leaf)  {                    \
+    .PhysicalPackage         = 0,                                     \
+    .AcpiProcessorIdValid    = (IdValid),                             \
+    .ProcessorIsAThread      = 0,                                     \
+    .NodeIsALeaf             = (Leaf),                                \
+    .IdenticalImplementation = 0                                      \
+  }
+
+#define MTK_PPTT_CPU(Index, ClusterIndex)                             \
+  {                                                                   \
+    .Type                     = EFI_ACPI_6_4_PPTT_TYPE_PROCESSOR,     \
+    .Length                   = sizeof (EFI_ACPI_6_4_PPTT_STRUCTURE_PROCESSOR), \
+    .Reserved                 = { 0, 0 },                             \
+    .Flags                    = MTK_PPTT_PROCESSOR_FLAGS (1, 1),      \
+    .Parent                   = OFFSET_OF (MTK_PPTT_TABLE, Cluster[ClusterIndex]), \
+    .AcpiProcessorId          = (Index),                              \
+    .NumberOfPrivateResources = 0                                     \
+  }
+
+STATIC MTK_PPTT_TABLE Pptt = {
+  .Header = {
+    MTK_ACPI_HEADER (
+      EFI_ACPI_6_4_PROCESSOR_PROPERTIES_TOPOLOGY_TABLE_STRUCTURE_SIGNATURE,
+      MTK_PPTT_TABLE,
+      MTK_PPTT_REVISION
+      )
+  },
+  .Package = {
+    .Type                     = EFI_ACPI_6_4_PPTT_TYPE_PROCESSOR,
+    .Length                   = sizeof (EFI_ACPI_6_4_PPTT_STRUCTURE_PROCESSOR),
+    .Reserved                 = { 0, 0 },
+    .Flags                    = {
+      .PhysicalPackage         = 1,
+      .AcpiProcessorIdValid    = 0,
+      .ProcessorIsAThread      = 0,
+      .NodeIsALeaf             = 0,
+      .IdenticalImplementation = 0
+    },
+    .Parent                   = 0,
+    .AcpiProcessorId          = 0,
+    .NumberOfPrivateResources = 0
+  },
+  .Cluster = {
+    {
+      .Type                     = EFI_ACPI_6_4_PPTT_TYPE_PROCESSOR,
+      .Length                   = sizeof (EFI_ACPI_6_4_PPTT_STRUCTURE_PROCESSOR),
+      .Reserved                 = { 0, 0 },
+      .Flags                    = MTK_PPTT_PROCESSOR_FLAGS (0, 0),
+      .Parent                   = OFFSET_OF (MTK_PPTT_TABLE, Package),
+      .AcpiProcessorId          = 0,
+      .NumberOfPrivateResources = 0
+    },
+    {
+      .Type                     = EFI_ACPI_6_4_PPTT_TYPE_PROCESSOR,
+      .Length                   = sizeof (EFI_ACPI_6_4_PPTT_STRUCTURE_PROCESSOR),
+      .Reserved                 = { 0, 0 },
+      .Flags                    = MTK_PPTT_PROCESSOR_FLAGS (0, 0),
+      .Parent                   = OFFSET_OF (MTK_PPTT_TABLE, Package),
+      .AcpiProcessorId          = 0,
+      .NumberOfPrivateResources = 0
+    }
+  },
+  .Cpu = {
+    MTK_PPTT_CPU (0, 0),
+    MTK_PPTT_CPU (1, 0),
+    MTK_PPTT_CPU (2, 0),
+    MTK_PPTT_CPU (3, 0),
+    MTK_PPTT_CPU (4, 0),
+    MTK_PPTT_CPU (5, 0),
+    MTK_PPTT_CPU (6, 1),
+    MTK_PPTT_CPU (7, 1)
+  }
+};
+
+VOID* CONST ReferenceAcpiTable = &Pptt;

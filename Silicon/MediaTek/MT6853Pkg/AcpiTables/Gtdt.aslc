@@ -1,0 +1,38 @@
+/** @file
+  Generic Timer Description Table (GTDT) for MediaTek MT6853.
+
+  SPDX-License-Identifier: BSD-2-Clause-Patent
+**/
+
+#include <IndustryStandard/Acpi60.h>
+#include <Library/PcdLib.h>
+#include "AcpiTables.h"
+
+//
+// All four timer PPIs are level-triggered, active-high (the stock DTS uses
+// IRQ_TYPE_LEVEL_HIGH).  Qualcomm's WOA tables use 0 here as well.
+//
+#define MTK_GTDT_TIMER_FLAGS  0
+
+STATIC EFI_ACPI_6_0_GENERIC_TIMER_DESCRIPTION_TABLE Gtdt = {
+  MTK_ACPI_HEADER (
+    EFI_ACPI_6_0_GENERIC_TIMER_DESCRIPTION_TABLE_SIGNATURE,
+    EFI_ACPI_6_0_GENERIC_TIMER_DESCRIPTION_TABLE,
+    EFI_ACPI_6_0_GENERIC_TIMER_DESCRIPTION_TABLE_REVISION
+    ),
+  0xFFFFFFFFFFFFFFFF,                              // CntControlBasePhysicalAddress
+  0,                                               // Reserved
+  FixedPcdGet32 (PcdArmArchTimerSecIntrNum),       // SecurePL1TimerGSIV
+  MTK_GTDT_TIMER_FLAGS,                            // SecurePL1TimerFlags
+  FixedPcdGet32 (PcdArmArchTimerIntrNum),          // NonSecurePL1TimerGSIV
+  MTK_GTDT_TIMER_FLAGS,                            // NonSecurePL1TimerFlags
+  FixedPcdGet32 (PcdArmArchTimerVirtIntrNum),      // VirtualTimerGSIV
+  MTK_GTDT_TIMER_FLAGS,                            // VirtualTimerFlags
+  FixedPcdGet32 (PcdArmArchTimerHypIntrNum),       // NonSecurePL2TimerGSIV
+  MTK_GTDT_TIMER_FLAGS,                            // NonSecurePL2TimerFlags
+  0xFFFFFFFFFFFFFFFF,                              // CntReadBasePhysicalAddress
+  0,                                               // PlatformTimerCount
+  0                                                // PlatformTimerOffset
+};
+
+VOID* CONST ReferenceAcpiTable = &Gtdt;

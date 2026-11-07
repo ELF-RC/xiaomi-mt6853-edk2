@@ -44,7 +44,9 @@
   #   GICD=0x0C000000, GICR=0x0C040000
   gArmTokenSpaceGuid.PcdGicDistributorBase|0x0c000000
   gArmTokenSpaceGuid.PcdGicRedistributorsBase|0x0c040000
+  gEfiMdeModulePkgTokenSpaceGuid.PcdAcpiDefaultOemTableId|0x202033353836544D   # "MT6853  "
   gEfiMdeModulePkgTokenSpaceGuid.PcdAcpiDefaultOemRevision|0x00000850
+  gEfiMdeModulePkgTokenSpaceGuid.PcdAcpiDefaultCreatorId|0x204B544D           # "MTK "
 
   # MT6853T: 2×Cortex-A76 (big) + 6×Cortex-A55 (LITTLE) = 8 cores, 2 clusters
   # From defconfig: CONFIG_NR_CPUS=8, CONFIG_SCHED_MC=y
@@ -61,6 +63,9 @@
   RealTimeClockLib|MediaTekPkg/Library/MT6358RtcLib/MT6358RtcLib.inf
 
 [Components.common]
+  # ACPI tables (FADT/MADT/GTDT/DSDT/DBG2/SPCR/PPTT), packed by the
+  # ACPITABLE FDF rule.
+  MT6853Pkg/AcpiTables/AcpiTables.inf
   MediaTekPkg/Drivers/MtkGpioDxe/MtkGpioDxe.inf
   # MT6359P: same DEB bit layout as MT6358, but TOPSTATUS lives at 0x2a
   # (kernel: mt-plat/mt6853/include/mach/upmu_hw.h, MT6359_TOPSTATUS).

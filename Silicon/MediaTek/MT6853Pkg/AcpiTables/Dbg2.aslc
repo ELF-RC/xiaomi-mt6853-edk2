@@ -1,0 +1,64 @@
+/** @file
+  Debug Port Table 2 (DBG2) for MediaTek MT6853.
+
+  Windows uses DBG2 to locate the platform debug UART for kernel debugging.
+  AP UART0 is used, the same port described by SPCR.
+
+  SPDX-License-Identifier: BSD-2-Clause-Patent
+**/
+
+#include <IndustryStandard/Acpi60.h>
+#include <IndustryStandard/DebugPort2Table.h>
+#include <Library/AcpiLib.h>
+#include "AcpiTables.h"
+
+#define MTK_DBG2_NAMESPACE_LENGTH  8
+
+#pragma pack (1)
+
+typedef struct {
+  EFI_ACPI_DBG2_DEBUG_DEVICE_INFORMATION_STRUCT  Device;
+  EFI_ACPI_5_0_GENERIC_ADDRESS_STRUCTURE         BaseAddressRegister;
+  UINT32                                         AddressSize;
+  UINT8                                          NameSpaceString[MTK_DBG2_NAMESPACE_LENGTH];
+} MTK_DBG2_DEBUG_DEVICE;
+
+typedef struct {
+  EFI_ACPI_DEBUG_PORT_2_DESCRIPTION_TABLE        Header;
+  MTK_DBG2_DEBUG_DEVICE                          DebugDevice;
+} MTK_DBG2_TABLE;
+
+#pragma pack ()
+
+STATIC MTK_DBG2_TABLE Dbg2 = {
+  .Header = {
+    MTK_ACPI_HEADER (
+      EFI_ACPI_6_0_DEBUG_PORT_2_TABLE_SIGNATURE,
+      MTK_DBG2_TABLE,
+      EFI_ACPI_DEBUG_PORT_2_TABLE_REVISION
+      ),
+    OFFSET_OF (MTK_DBG2_TABLE, DebugDevice),
+    1
+  },
+  .DebugDevice = {
+    .Device = {
+      EFI_ACPI_DBG2_DEBUG_DEVICE_INFORMATION_STRUCT_REVISION,
+      sizeof (MTK_DBG2_DEBUG_DEVICE),
+      1,                                                          // NumberofGenericAddressRegisters
+      MTK_DBG2_NAMESPACE_LENGTH,                                  // NameSpaceStringLength
+      OFFSET_OF (MTK_DBG2_DEBUG_DEVICE, NameSpaceString),         // NameSpaceStringOffset
+      0,                                                          // OemDataLength
+      0,                                                          // OemDataOffset
+      EFI_ACPI_DBG2_PORT_TYPE_SERIAL,
+      EFI_ACPI_DBG2_PORT_SUBTYPE_SERIAL_FULL_16550,
+      { 0, 0 },                                                   // Reserved
+      OFFSET_OF (MTK_DBG2_DEBUG_DEVICE, BaseAddressRegister),     // BaseAddressRegisterOffset
+      OFFSET_OF (MTK_DBG2_DEBUG_DEVICE, AddressSize)              // AddressSizeOffset
+    },
+    .BaseAddressRegister = ARM_GAS32 (MTK_UART0_BASE),
+    .AddressSize         = MTK_UART0_LENGTH,
+    .NameSpaceString     = { 'C', 'O', 'M', '1', 0, 0, 0, 0 }
+  }
+};
+
+VOID* CONST ReferenceAcpiTable = &Dbg2;

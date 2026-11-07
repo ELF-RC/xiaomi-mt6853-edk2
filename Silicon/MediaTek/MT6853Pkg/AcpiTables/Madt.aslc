@@ -1,0 +1,98 @@
+/** @file
+  Multiple APIC Description Table (MADT) for MediaTek MT6853.
+
+  GICv3: distributor at PcdGicDistributorBase, redistributor frames at
+  PcdGicRedistributorsBase with a 128KB stride.
+
+  The MPIDR values follow the stock firmware and device tree, which use
+  reg = 0x000, 0x100 ... 0x700 for cpu@000..cpu@101 (Aff1 = CPU index,
+  Aff0 = 0).  PSCI CPU_ON must use the same values, so they cannot be
+  renumbered to look like a conventional two-cluster topology.  The real
+  6x Cortex-A55 + 2x Cortex-A76 split is described by Pptt.aslc.
+
+  SPDX-License-Identifier: BSD-2-Clause-Patent
+**/
+
+#include <IndustryStandard/Acpi60.h>
+#include <Library/AcpiLib.h>
+#include <Library/PcdLib.h>
+#include "AcpiTables.h"
+
+//
+// The redistributor region is 2MB long in the stock device tree; the first
+// 128KB-stride frames describe the eight application processors.
+//
+#define MTK_GICR_LENGTH   0x200000
+
+#define MTK_GICC(Index, Mpidr, Efficiency)                                  \
+  EFI_ACPI_6_0_GICC_STRUCTURE_INIT (                                        \
+    0,                                    /* GicId (unused for GICv3) */    \
+    (Index),                              /* AcpiProcessorUid */             \
+    (Mpidr),                              /* MPIDR */                        \
+    EFI_ACPI_6_0_GIC_ENABLED,             /* Flags */                        \
+    23,                                   /* PmuIrq: PPI 7 -> GSIV 23 */     \
+    0,                                    /* GicBase (GICv3: unused) */      \
+    0,                                    /* GicVBase (GICv3: unused) */     \
+    0,                                    /* GicHBase (GICv3: unused) */     \
+    25,                                   /* VGIC maintenance: PPI 9 */      \
+    0,                                    /* GicRBase (GICR covers it) */    \
+    (Efficiency)                          /* ProcessorPowerEfficiencyClass */\
+    )
+
+#pragma pack (1)
+
+typedef struct {
+  EFI_ACPI_6_0_MULTIPLE_APIC_DESCRIPTION_TABLE_HEADER  Header;
+  EFI_ACPI_6_0_GIC_STRUCTURE                           Gicc[8];
+  EFI_ACPI_6_0_GIC_DISTRIBUTOR_STRUCTURE               Gicd;
+  EFI_ACPI_6_0_GICR_STRUCTURE                          Gicr;
+} EFI_ACPI_MTK_MADT;
+
+#pragma pack ()
+
+STATIC EFI_ACPI_MTK_MADT Madt = {
+  .Header = {
+    MTK_ACPI_HEADER (
+      EFI_ACPI_6_0_MULTIPLE_APIC_DESCRIPTION_TABLE_SIGNATURE,
+      EFI_ACPI_MTK_MADT,
+      EFI_ACPI_6_0_MULTIPLE_APIC_DESCRIPTION_TABLE_REVISION
+      ),
+    0,  // LocalApicAddress
+    0   // Flags
+  },
+  .Gicc = {
+    // Cluster 0: 6x Cortex-A55, efficiency class 0 (most efficient).
+    MTK_GICC (0, 0x000, 0),
+    MTK_GICC (1, 0x100, 0),
+    MTK_GICC (2, 0x200, 0),
+    MTK_GICC (3, 0x300, 0),
+    MTK_GICC (4, 0x400, 0),
+    MTK_GICC (5, 0x500, 0),
+    // Cluster 1: 2x Cortex-A76, efficiency class 1.
+    MTK_GICC (6, 0x600, 1),
+    MTK_GICC (7, 0x700, 1)
+  },
+  .Gicd = {
+    .Type                 = EFI_ACPI_6_0_GICD,
+    .Length               = sizeof (EFI_ACPI_6_0_GIC_DISTRIBUTOR_STRUCTURE),
+    .Reserved1            = 0,
+    .GicId                = 0,
+    .PhysicalBaseAddress  = FixedPcdGet64 (PcdGicDistributorBase),
+    .SystemVectorBase     = 0,
+    .GicVersion           = EFI_ACPI_6_0_GIC_V3,
+    .Reserved2            = { 0, 0, 0 }
+  },
+  .Gicr = {
+    .Type                       = EFI_ACPI_6_0_GICR,
+    .Length                     = sizeof (EFI_ACPI_6_0_GICR_STRUCTURE),
+    .Reserved                   = 0,
+    .DiscoveryRangeBaseAddress  = FixedPcdGet64 (PcdGicRedistributorsBase),
+    .DiscoveryRangeLength       = MTK_GICR_LENGTH
+  }
+};
+
+//
+// Reference the table being generated to prevent the optimizer from removing
+// the data structure from the executable
+//
+VOID* CONST ReferenceAcpiTable = &Madt;
